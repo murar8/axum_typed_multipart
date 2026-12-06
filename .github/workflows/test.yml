@@ -1,86 +1,86 @@
 name: test
 
 on:
-    pull_request:
-        branches:
-            - main
-    push:
-        branches:
-            - main
-        tags:
-            - "[0-9]+.[0-9]+.[0-9]+"
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
 
 jobs:
-    test:
-        strategy:
-            matrix:
-                include:
-                    - toolchain: beta
-                      os: ubuntu-latest
-                    - toolchain: nightly
-                      os: ubuntu-latest
-                    - toolchain: stable
-                      os: macos-latest
-                    - toolchain: stable
-                      os: windows-latest
-        runs-on: ${{ matrix.os }}
-        steps:
-            - uses: actions/checkout@v7
-              with:
-                  fetch-depth: 0
-            - uses: actions-rust-lang/setup-rust-toolchain@v2
-              with:
-                  toolchain: ${{ matrix.toolchain }}
-            - run: cargo test --workspace --all-features --all-targets
+  test:
+    strategy:
+      matrix:
+        include:
+          - toolchain: beta
+            os: ubuntu-latest
+          - toolchain: nightly
+            os: ubuntu-latest
+          - toolchain: stable
+            os: macos-latest
+          - toolchain: stable
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          toolchain: ${{ matrix.toolchain }}
+      - run: cargo test --workspace --all-features --all-targets
 
-    # See https://users.rust-lang.org/t/psa-please-specify-precise-dependency-versions-in-cargo-toml/71277
-    minimal-version-test:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-              with:
-                  fetch-depth: 0
-            - uses: actions-rust-lang/setup-rust-toolchain@v2
-              with:
-                  toolchain: nightly
-            - uses: taiki-e/install-action@cargo-hack
-            - uses: taiki-e/install-action@cargo-minimal-versions
-            - run: cargo minimal-versions test --direct --workspace --all-features --all-targets
+  # See https://users.rust-lang.org/t/psa-please-specify-precise-dependency-versions-in-cargo-toml/71277
+  minimal-version-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          toolchain: nightly
+      - uses: taiki-e/install-action@cargo-hack
+      - uses: taiki-e/install-action@cargo-minimal-versions
+      - run: cargo minimal-versions test --direct --workspace --all-features --all-targets
 
-    no-default-features-test:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-              with:
-                  fetch-depth: 0
-            - uses: actions-rust-lang/setup-rust-toolchain@v2
-            - run: cargo test --workspace --all-targets --no-default-features
+  no-default-features-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+      - run: cargo test --workspace --all-targets --no-default-features
 
-    doctest:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-              with:
-                  fetch-depth: 0
-            - uses: actions-rust-lang/setup-rust-toolchain@v2
-            - run: cargo test --workspace --all-features --doc
+  doctest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+      - run: cargo test --workspace --all-features --doc
 
-    coverage:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-              with:
-                  fetch-depth: 0
-            - uses: actions-rust-lang/setup-rust-toolchain@v2
-              with:
-                  # Pinned: rustc coverage regression breaks --branch on nightlies after this (#157358)
-                  toolchain: nightly-2025-11-30
-                  components: llvm-tools-preview # needed for llvm-cov
-            - uses: taiki-e/install-action@cargo-llvm-cov
-            - run: cargo llvm-cov --workspace --all-features --all-targets --branch --lcov --output-path target/coverage.lcov
-            - uses: codecov/codecov-action@v7
-              env:
-                  CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-              with:
-                  files: target/coverage.lcov
-                  fail_ci_if_error: true
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          # Pinned: rustc coverage regression breaks --branch on nightlies after this (#157358)
+          toolchain: nightly-2025-11-30
+          components: llvm-tools-preview # needed for llvm-cov
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - run: cargo llvm-cov --workspace --all-features --all-targets --branch --lcov --output-path target/coverage.lcov
+      - uses: codecov/codecov-action@v7
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        with:
+          files: target/coverage.lcov
+          fail_ci_if_error: true

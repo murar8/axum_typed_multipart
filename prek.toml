@@ -1,0 +1,89 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+fail_fast = true
+
+default_install_hook_types = ["pre-commit", "commit-msg"]
+
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "trailing-whitespace" },
+  { id = "end-of-file-fixer" },
+  { id = "check-added-large-files" },  # Prevents giant files from being committed.
+  { id = "check-case-conflict" },  # Catches names that clash on case-insensitive filesystems.
+  { id = "check-merge-conflict" },  # Catches leftover merge conflict markers.
+  { id = "check-symlinks" },  # Catches symlinks which do not point to anything.
+  { id = "check-vcs-permalinks" },  # Ensures that links to vcs websites are permalinks.
+  { id = "destroyed-symlinks" },  # Detects symlinks replaced by their target path.
+  { id = "detect-private-key" },  # Prevents private keys from being committed.
+]
+
+[[repos]]
+repo = "https://github.com/alessandrojcm/commitlint-pre-commit-hook"
+rev = "v9.27.0"
+
+[[repos.hooks]]
+id = "commitlint"
+stages = ["commit-msg"]
+additional_dependencies = ["@commitlint/config-conventional"]
+
+[[repos]]
+repo = "https://github.com/rhysd/actionlint"
+rev = "v1.7.12"
+hooks = [{ id = "actionlint" }]
+
+[[repos]]
+repo = "https://github.com/rvben/rumdl-pre-commit"
+rev = "v0.3.11"
+hooks = [{ id = "rumdl-check" }]
+
+[[repos]]
+repo = "https://github.com/tombi-toml/tombi-pre-commit"
+rev = "v1.11.4"
+hooks = [{ id = "tombi-format" }, { id = "tombi-lint" }]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "prettier"
+name = "prettier"
+language = "node"
+entry = "prettier --write --ignore-unknown --cache --cache-location=target/.prettier-cache"
+types = ["text"]
+stages = ["pre-commit"]
+additional_dependencies = ["prettier@3"]
+
+[[repos.hooks]]
+id = "cargo-fmt"
+name = "cargo fmt"
+language = "system"
+entry = "cargo fmt"
+types = ["rust"]
+pass_filenames = false
+args = ["--all"]
+
+[[repos.hooks]]
+id = "cargo-clippy"
+name = "cargo clippy"
+language = "system"
+entry = "cargo clippy"
+files = '(\.rs$|(^|/)Cargo\.(toml|lock)$|(^|/)\.?clippy\.toml$)'
+pass_filenames = false
+args = ["--workspace", "--all-features", "--all-targets", "--", "-Dwarnings"]
+
+[[repos.hooks]]
+id = "cargo-doc"
+name = "cargo doc"
+language = "system"
+entry = "cargo doc"
+files = '(\.rs$|(^|/)Cargo\.(toml|lock)$)'
+pass_filenames = false
+args = [
+  "--workspace",
+  "--all-features",
+  "--no-deps",
+  '--config=build.rustdocflags=["-Dwarnings", "-Drustdoc::all"]',
+]
