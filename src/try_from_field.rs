@@ -74,7 +74,7 @@ where
                             field_name: mem::take(&mut field_name),
                             limit_bytes,
                         });
-                    }
+                    },
                 }
             }
 
