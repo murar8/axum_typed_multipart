@@ -1,21 +1,18 @@
 [package]
 name = "axum_typed_multipart_macros"
 
+version.workspace = true
 authors.workspace = true
-categories.workspace = true
-description.workspace = true
 edition.workspace = true
-keywords.workspace = true
-license.workspace = true
+description.workspace = true
 readme = "../README.md"
 repository.workspace = true
-version.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [lib]
 proc-macro = true
-
-[lints]
-workspace = true
 
 [dependencies]
 darling = "0.24.0"
@@ -32,3 +29,6 @@ axum_typed_multipart = { path = ".." }
 reqwest = { workspace = true }
 tokio = { workspace = true, features = ["macros"] }
 trybuild = "1.0.114"
+
+[lints]
+workspace = true

@@ -1,0 +1,3 @@
+# Prettier doesn't wrap prose by default.
+[global]
+disable = ["MD013"]

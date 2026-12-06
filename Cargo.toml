@@ -1,15 +1,73 @@
+[package]
+name = "axum_typed_multipart"
+
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["chrono_0_4", "rust_decimal_1", "tempfile_3", "uuid_1"]
+
+chrono_0_4 = ["dep:chrono_0_4"]
+rust_decimal_1 = ["dep:rust_decimal_1"]
+tempfile_3 = ["dep:tempfile_3", "dep:tokio"]
+uuid_1 = ["dep:uuid_1"]
+
+[dependencies]
+anyhow = "1.0.72"
+async-trait = "0.1.84"
+axum = { workspace = true, features = ["multipart"] }
+axum_typed_multipart_macros = { path = "macros", version = "0.0.0" }
+bytes = "1.7.1"
+futures-core = "0.3.31"
+futures-util = "0.3.31"
+thiserror = "2.0.0"
+
+chrono_0_4 = { package = "chrono", version = "0.4.0", optional = true }
+tempfile_3 = { package = "tempfile", version = "3.1.0", optional = true }
+tokio = { workspace = true, features = ["fs", "io-util"], optional = true }
+uuid_1 = { package = "uuid", version = "1.0.0", optional = true }
+
+[dependencies.rust_decimal_1]
+package = "rust_decimal"
+version = "1.20.0"
+features = ["serde-str"]
+optional = true
+
+[dev-dependencies]
+axum = { workspace = true, default-features = true }
+axum_test_helper = { path = "test_helper" }
+reqwest = { workspace = true }
+serde = { version = "1.0.194", features = ["derive"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+utoipa = "5.3.1"
+utoipa-rapidoc = { version = "6.0.0", features = ["axum"] }
+
+[lints]
+workspace = true
+
 [workspace]
 members = ["macros", "test_helper"]
 
 [workspace.package]
-authors = ["Lorenzo Murarotto <lnzmrr@gmail.com>"]
-categories = ["web-programming"]
-description = "Type safe multipart/form-data handling for axum."
-edition = "2024"
-keywords = ["axum", "form", "multipart"]
-license = "MIT"
-repository = "https://github.com/murar8/axum_typed_multipart"
 version = "0.0.0"
+authors = ["Lorenzo Murarotto <lnzmrr@gmail.com>"]
+edition = "2024"
+description = "Type safe multipart/form-data handling for axum."
+repository = "https://github.com/murar8/axum_typed_multipart"
+license = "MIT"
+keywords = ["axum", "form", "multipart"]
+categories = ["web-programming"]
+
+[workspace.dependencies]
+axum = { version = "0.8.1", default-features = false }
+reqwest = "0.12.12"
+tokio = "1.25.0"
 
 [workspace.lints.clippy]
 cargo = { level = "warn", priority = -1 }
@@ -90,65 +148,10 @@ redundant_imports = "warn"
 redundant_lifetimes = "warn"
 trivial_casts = "warn"
 trivial_numeric_casts = "warn"
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage,coverage_nightly)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage,coverage_nightly)"] }
 unnameable_types = "warn"
 unsafe_code = "forbid"
 unused_extern_crates = "warn"
 unused_import_braces = "warn"
 unused_lifetimes = "warn"
 unused_macro_rules = "warn"
-
-[workspace.dependencies]
-axum = { version = "0.8.1", default-features = false }
-reqwest = "0.12.12"
-tokio = "1.25.0"
-
-[package]
-name = "axum_typed_multipart"
-
-authors.workspace = true
-categories.workspace = true
-description.workspace = true
-edition.workspace = true
-keywords.workspace = true
-license.workspace = true
-repository.workspace = true
-version.workspace = true
-
-[features]
-default = ["chrono_0_4", "rust_decimal_1", "tempfile_3", "uuid_1"]
-
-chrono_0_4 = ["dep:chrono_0_4"]
-rust_decimal_1 = ["dep:rust_decimal_1"]
-tempfile_3 = ["dep:tempfile_3", "dep:tokio"]
-uuid_1 = ["dep:uuid_1"]
-
-[lints]
-workspace = true
-
-[dependencies]
-anyhow = "1.0.72"
-async-trait = "0.1.84"
-axum = { workspace = true, features = ["multipart"] }
-axum_typed_multipart_macros = { path = "macros", version = "0.0.0" }
-bytes = "1.7.1"
-futures-core = "0.3.31"
-futures-util = "0.3.31"
-thiserror = "2.0.0"
-
-chrono_0_4 = { package = "chrono", version = "0.4.0", optional = true }
-rust_decimal_1 = { package = "rust_decimal", version = "1.20.0", features = [
-    "serde-str",
-], optional = true }
-tempfile_3 = { package = "tempfile", version = "3.1.0", optional = true }
-tokio = { workspace = true, features = ["fs", "io-util"], optional = true }
-uuid_1 = { package = "uuid", version = "1.0.0", optional = true }
-
-[dev-dependencies]
-axum = { workspace = true, default-features = true }
-axum_test_helper = { path = "test_helper" }
-reqwest = { workspace = true }
-serde = { version = "1.0.194", features = ["derive"] }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
-utoipa = "5.3.1"
-utoipa-rapidoc = { version = "6.0.0", features = ["axum"] }

@@ -11,42 +11,38 @@
   };
 
   outputs =
-    { self, ... }@inputs:
     {
-      overlays.default = final: _: {
-        rustToolchain = final.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
-      };
-    }
-    // inputs.flake-utils.lib.eachDefaultSystem (
+      nixpkgs,
+      flake-utils,
+      rust-overlay,
+      ...
+    }:
+    flake-utils.lib.eachDefaultSystem (
       system:
       let
-        pkgs = import inputs.nixpkgs {
+        rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+        pkgs = import nixpkgs {
           inherit system;
-          overlays = [
-            inputs.rust-overlay.overlays.default
-            self.overlays.default
-          ];
+          overlays = [ rust-overlay.overlays.default ];
         };
       in
       {
+        formatter = pkgs.nixfmt;
         devShells.default = pkgs.mkShell {
-          packages = with pkgs; [
-            rustToolchain
-            cargo-audit
-            cargo-expand
-            pre-commit
-            openssl
-            pkg-config
-            self.formatter.${system}
-          ];
-
           env = {
             # openssl-sys links libssl.so.3 dynamically; make it resolvable at test/runtime.
             LD_LIBRARY_PATH = with pkgs; lib.makeLibraryPath [ openssl ];
           };
+          packages = with pkgs; [
+            rustToolchain
+            cargo-audit
+            cargo-expand
+            prek
+            openssl
+            pkg-config
+            nixfmt
+          ];
         };
-
-        formatter = pkgs.nixfmt;
       }
     );
 }
