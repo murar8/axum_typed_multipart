@@ -1,2 +1,4 @@
 [advisories]
-ignore = []
+ignore = [
+  "RUSTSEC-2026-0543",  # chrono unmaintained, optional feature
+]
