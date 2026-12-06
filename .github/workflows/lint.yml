@@ -16,4 +16,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions-rust-lang/setup-rust-toolchain@v2
-      - uses: j178/prek-action@v1
+      - uses: j178/prek-action@v2
