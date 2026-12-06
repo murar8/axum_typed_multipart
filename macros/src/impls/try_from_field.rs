@@ -44,11 +44,14 @@ struct TryFromFieldInputData {
 /// Derive `TryFromField` for arbitrary unit-enums.
 pub fn macro_impl(input: TokenStream) -> TokenStream {
     let input = syn::parse_macro_input!(input as syn::DeriveInput);
-    let TryFromFieldInputData { ident, data, rename_all } =
-        match TryFromFieldInputData::from_derive_input(&input) {
-            Ok(input) => input,
-            Err(err) => return err.write_errors().into(),
-        };
+    TryFromFieldInputData::from_derive_input(&input)
+        .map_or_else(darling::Error::write_errors, expand)
+        .into()
+}
+
+fn expand(
+    TryFromFieldInputData { ident, data, rename_all }: TryFromFieldInputData,
+) -> proc_macro2::TokenStream {
     let fields = data.take_enum().expect("supports(enum_unit)");
 
     let match_arms = fields.iter().map(|f| {
@@ -60,7 +63,7 @@ pub fn macro_impl(input: TokenStream) -> TokenStream {
         }
     });
 
-    let res = quote! {
+    quote! {
         #[::axum_typed_multipart::async_trait]
         impl ::axum_typed_multipart::TryFromField for #ident {
             async fn try_from_field(
@@ -78,7 +81,5 @@ pub fn macro_impl(input: TokenStream) -> TokenStream {
                 }
             }
         }
-    };
-
-    res.into()
+    }
 }

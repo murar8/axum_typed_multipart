@@ -6,6 +6,7 @@
 /// Adapted from <https://stackoverflow.com/a/56264023>.
 pub fn matches_signature(ty: &syn::Type, signatures: &[&str]) -> bool {
     let path = match ty {
+        syn::Type::Group(group) => return matches_signature(&group.elem, signatures),
         syn::Type::Path(type_path) if type_path.qself.is_none() => &type_path.path,
         _ => return false,
     };

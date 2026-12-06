@@ -44,3 +44,22 @@ async fn enum_fields() {
 
     assert_eq!(res.status(), StatusCode::OK);
 }
+
+#[tokio::test]
+async fn enum_invalid_value() {
+    async fn handler(_: TypedMultipart<Data>) {
+        panic!("should not be called");
+    }
+
+    let form = Form::new().text("name", "John").text("interests", "JOGGING");
+
+    let res = TestClient::new(Router::new().route("/", post(handler)))
+        .post("/")
+        .multipart(form)
+        .send()
+        .await
+        .unwrap();
+
+    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(res.text().await.unwrap(), "'JOGGING' is not a valid value for field 'interests'");
+}

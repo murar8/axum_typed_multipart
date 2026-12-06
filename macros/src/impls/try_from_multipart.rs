@@ -60,13 +60,12 @@ impl FieldData {
 /// Derive the `TryFromMultipart` trait for arbitrary named structs.
 pub fn macro_impl(input: TokenStream) -> TokenStream {
     let input = syn::parse_macro_input!(input as syn::DeriveInput);
+    InputData::from_derive_input(&input).map_or_else(darling::Error::write_errors, expand).into()
+}
 
-    let InputData { ident: struct_ident, data, strict, rename_all, state } =
-        match InputData::from_derive_input(&input) {
-            Ok(input) => input,
-            Err(err) => return err.write_errors().into(),
-        };
-
+fn expand(
+    InputData { ident: struct_ident, data, strict, rename_all, state }: InputData,
+) -> proc_macro2::TokenStream {
     let fields = data.take_struct().expect("supports(struct_named)");
 
     let declarations = fields.iter().map(|FieldData { ident, ty, .. }| {
@@ -157,7 +156,7 @@ pub fn macro_impl(input: TokenStream) -> TokenStream {
     let generic = state.is_none().then(|| quote! { <S: ::core::marker::Sync> });
     let state = state.map(|state| quote! { #state }).unwrap_or(quote! { S });
 
-    let output = quote! {
+    quote! {
         #[::axum_typed_multipart::async_trait]
         impl #generic ::axum_typed_multipart::TryFromMultipartWithState<#state> for #struct_ident {
             async fn try_from_multipart_with_state(multipart: &mut ::axum::extract::multipart::Multipart, state: &#state) -> ::core::result::Result<Self, ::axum_typed_multipart::TypedMultipartError> {
@@ -180,7 +179,5 @@ pub fn macro_impl(input: TokenStream) -> TokenStream {
                 ::core::result::Result::Ok(Self { #(#idents),* })
             }
         }
-    };
-
-    output.into()
+    }
 }

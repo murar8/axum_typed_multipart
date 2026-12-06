@@ -34,13 +34,15 @@
             LD_LIBRARY_PATH = with pkgs; lib.makeLibraryPath [ openssl ];
           };
           packages = with pkgs; [
-            rustToolchain
             cargo-audit
             cargo-expand
-            prek
+            cargo-llvm-cov
+            jq
+            nixfmt
             openssl
             pkg-config
-            nixfmt
+            prek
+            rustToolchain
           ];
         };
       }
