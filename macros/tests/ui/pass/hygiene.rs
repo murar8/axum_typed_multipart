@@ -36,6 +36,9 @@ struct WithLimitsAndFieldData {
     file: ::axum_typed_multipart::FieldData<::axum::body::Bytes>,
 }
 
+/// Shadows the `std` crate: macro output must use `::std`.
+mod std {}
+
 struct MyState;
 
 #[derive(::axum_typed_multipart::TryFromMultipart)]
@@ -57,3 +60,5 @@ enum Renamed {
     First,
     Second,
 }
+
+fn main() {}

@@ -155,3 +155,8 @@ unused_extern_crates = "warn"
 unused_import_braces = "warn"
 unused_lifetimes = "warn"
 unused_macro_rules = "warn"
+
+# https://github.com/sourcefrog/cargo-mutants/blob/6c720ae82a1784b84cfa06066f7b0d59ed1798d0/book/src/performance.md?plain=1#L27-L41
+[profile.mutants]
+inherits = "test"
+debug = "none"

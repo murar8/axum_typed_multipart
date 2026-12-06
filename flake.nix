@@ -37,6 +37,7 @@
             cargo-audit
             cargo-expand
             cargo-llvm-cov
+            cargo-mutants
             jq
             nixfmt
             openssl
