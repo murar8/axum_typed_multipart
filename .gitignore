@@ -19,8 +19,9 @@ Cargo.lock
 
 # End of https://www.toptal.com/developers/gitignore/api/rust
 
-*.local.md
-*.local.json
-
+# direnv environment and cache
 .direnv/
 .envrc
+
+# cargo-mutants output
+mutants.out*/

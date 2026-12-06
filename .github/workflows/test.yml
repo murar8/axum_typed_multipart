@@ -57,6 +57,32 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v2
       - run: cargo test --workspace --all-features --doc
 
+  mutants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # PR diff needs the merge base
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          build-warnings: warn # mutants often warn; deny makes them unviable
+      - uses: taiki-e/install-action@cargo-mutants
+      # Baseline is covered by the test jobs; skipping it needs an explicit timeout.
+      # PRs only mutate changed code; pushes to main run everything.
+      - run: |
+          args=(--workspace -j "$(nproc)" --baseline skip --timeout 60)
+          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+            git diff "origin/$GITHUB_BASE_REF..." > pr.diff
+            args+=(--in-diff pr.diff)
+          fi
+          cargo mutants "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: mutants.out
+          path: mutants.out
+          retention-days: 1
+
   coverage:
     runs-on: ubuntu-latest
     steps:

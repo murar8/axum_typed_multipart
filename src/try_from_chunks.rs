@@ -304,7 +304,10 @@ mod tests {
         let chunks = create_chunks(input);
         let metadata = FieldMetadata { name: Some("test".into()), ..Default::default() };
         let res = T::try_from_chunks(chunks, metadata).await;
-        assert!(matches!(res, Err(TypedMultipartError::WrongFieldType { .. })));
+        assert!(
+            matches!(res, Err(TypedMultipartError::WrongFieldType { ref field_name, .. }) if field_name == "test"),
+            "{res:?}"
+        );
     }
 
     #[tokio::test]
