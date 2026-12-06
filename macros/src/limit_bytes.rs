@@ -27,7 +27,7 @@ impl ToTokens for LimitBytes {
             Some(b) => {
                 let n = proc_macro2::Literal::u64_unsuffixed(b.as_u64());
                 quote! { ::core::option::Option::Some(#n) }
-            }
+            },
         });
     }
 }

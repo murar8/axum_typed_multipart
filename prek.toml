@@ -63,7 +63,18 @@ language = "system"
 entry = "cargo fmt"
 types = ["rust"]
 pass_filenames = false
-args = ["--all"]
+# Unstable options: stable rustfmt ignores them in rustfmt.toml but honors them via --config.
+args = [
+  "--all",
+  "--",
+  "--config=format_macro_matchers=true",
+  "--config=hex_literal_case=Upper",
+  "--config=group_imports=One",
+  "--config=imports_granularity=Module",
+  "--config=reorder_impl_items=true",
+  "--config=normalize_doc_attributes=true",
+  "--config=condense_wildcard_suffixes=true",
+]
 
 [[repos.hooks]]
 id = "cargo-clippy"
