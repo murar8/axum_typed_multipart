@@ -70,7 +70,7 @@ fn expand(
                 field: ::axum::extract::multipart::Field<'_>,
                 limit_bytes: ::core::option::Option<usize>,
             ) -> ::core::result::Result<Self, ::axum_typed_multipart::TypedMultipartError> {
-                let field_name = <::std::string::String as ::core::convert::From<&str>>::from(field.name().unwrap_or_default());
+                let field_name = ::std::borrow::ToOwned::to_owned(field.name().unwrap_or_default());
                 let value: ::std::string::String = ::axum_typed_multipart::TryFromField::try_from_field(field, limit_bytes).await?;
                 match value.as_str() {
                     #(#match_arms),*,
