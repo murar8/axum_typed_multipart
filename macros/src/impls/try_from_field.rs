@@ -67,11 +67,10 @@ fn expand(
         #[::axum_typed_multipart::async_trait]
         impl ::axum_typed_multipart::TryFromField for #ident {
             async fn try_from_field(
-                field: ::axum::extract::multipart::Field<'_>,
-                limit_bytes: ::core::option::Option<usize>,
+                field: ::axum_typed_multipart::MultipartField<'_>,
             ) -> ::core::result::Result<Self, ::axum_typed_multipart::TypedMultipartError> {
                 let field_name = ::std::borrow::ToOwned::to_owned(field.name().unwrap_or_default());
-                let value: ::std::string::String = ::axum_typed_multipart::TryFromField::try_from_field(field, limit_bytes).await?;
+                let value: ::std::string::String = ::axum_typed_multipart::TryFromField::try_from_field(field).await?;
                 match value.as_str() {
                     #(#match_arms),*,
                     _ => ::core::result::Result::Err(::axum_typed_multipart::TypedMultipartError::InvalidEnumValue {

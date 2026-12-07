@@ -1,3 +1,4 @@
+use crate::multipart_field::MultipartField;
 use crate::{TryFromFieldWithState, TypedMultipartError};
 use async_trait::async_trait;
 use axum::extract::multipart::Field;
@@ -41,7 +42,7 @@ pub struct FieldMetadata {
 }
 
 impl From<&Field<'_>> for FieldMetadata {
-    fn from(field: &Field) -> Self {
+    fn from(field: &Field<'_>) -> Self {
         Self {
             name: field.name().map(String::from),
             file_name: field.file_name().map(String::from),
@@ -83,12 +84,11 @@ where
     T: TryFromFieldWithState<S>,
 {
     async fn try_from_field_with_state(
-        field: Field<'_>,
-        limit_bytes: Option<usize>,
+        field: MultipartField<'_>,
         state: &S,
     ) -> Result<Self, TypedMultipartError> {
         let metadata = FieldMetadata::from(&field);
-        let contents = T::try_from_field_with_state(field, limit_bytes, state).await?;
+        let contents = T::try_from_field_with_state(field, state).await?;
         Ok(Self { metadata, contents })
     }
 }
@@ -108,18 +108,14 @@ mod tests {
     async fn field_data() {
         let handler = async |mut multipart: Multipart| {
             let field = multipart.next_field().await.unwrap().unwrap();
-            let field_data =
-                <FieldData<String> as TryFromFieldWithState<_>>::try_from_field_with_state(
-                    field,
-                    None,
-                    &(),
-                )
-                .await
-                .unwrap();
+            let field = MultipartField::new(field, None);
+            let field_data: FieldData<String> =
+                FieldData::try_from_field_with_state(field, &()).await.unwrap();
 
             assert_eq!(field_data.metadata.name.unwrap(), "input_file");
             assert_eq!(field_data.metadata.file_name.unwrap(), "test.txt");
             assert_eq!(field_data.metadata.content_type.unwrap(), "text/plain");
+            assert_eq!(field_data.metadata.headers["content-type"], "text/plain");
             assert_eq!(field_data.contents, "test");
         };
 

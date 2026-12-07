@@ -10,6 +10,10 @@ mod basic;
 #[expect(dead_code, reason = "used by example main")]
 mod custom_error;
 
+#[path = "../examples/custom_type.rs"]
+#[expect(dead_code, reason = "used by example main")]
+mod custom_type;
+
 #[path = "../examples/state.rs"]
 #[expect(dead_code, reason = "used by example main")]
 mod state;
@@ -62,6 +66,24 @@ async fn custom_error_missing_field() {
     assert_eq!(res.status(), StatusCode::BAD_REQUEST);
 }
 
+// custom_type.rs tests
+
+#[tokio::test]
+async fn custom_type_valid() {
+    let client = TestClient::new(custom_type::app());
+    let form = Form::new().text("file", "a\nb\n");
+    let res = client.post("/").multipart(form).send().await.unwrap();
+    assert_eq!(res.text().await.unwrap(), "4");
+}
+
+#[tokio::test]
+async fn custom_type_too_large() {
+    let client = TestClient::new(custom_type::app());
+    let form = Form::new().text("file", "\n".repeat(1025));
+    let res = client.post("/").multipart(form).send().await.unwrap();
+    assert_eq!(res.status(), StatusCode::PAYLOAD_TOO_LARGE);
+}
+
 // state.rs tests
 
 #[tokio::test]
@@ -78,6 +100,14 @@ async fn state_invalid_role() {
     let form = Form::new().text("role", "superuser");
     let res = client.post("/user/update").multipart(form).send().await.unwrap();
     assert_eq!(res.status(), StatusCode::INTERNAL_SERVER_ERROR);
+}
+
+#[tokio::test]
+async fn state_too_large() {
+    let client = TestClient::new(state::app());
+    let form = Form::new().text("role", "a".repeat(101));
+    let res = client.post("/user/update").multipart(form).send().await.unwrap();
+    assert_eq!(res.status(), StatusCode::PAYLOAD_TOO_LARGE);
 }
 
 // type_safe_enums.rs tests

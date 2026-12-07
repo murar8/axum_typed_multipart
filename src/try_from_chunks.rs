@@ -1,4 +1,6 @@
-use crate::{FieldMetadata, TypedMultipartError, util};
+#![expect(deprecated, reason = "TryFromChunks is deprecated")]
+
+use crate::{FieldMetadata, MultipartField, TryFromField, TypedMultipartError, util};
 use async_trait::async_trait;
 use axum::body::Bytes;
 use bytes::BytesMut;
@@ -8,31 +10,10 @@ use std::any::type_name;
 use std::str::FromStr;
 
 /// Types that can be created from a [`Stream`] of [`Bytes`].
-///
-/// All fields for a given struct must implement either this trait or the
-/// [`TryFromField`](crate::TryFromField) trait directly to be able to derive the
-/// [`TryFromMultipart`](crate::TryFromMultipart) trait.
-///
-/// ## Example
-///
-/// ```rust
-/// use axum::body::Bytes;
-/// use axum_typed_multipart::{async_trait, FieldMetadata, TryFromChunks, TypedMultipartError};
-/// use futures_util::stream::Stream;
-///
-/// struct Data(String);
-///
-/// #[async_trait]
-/// impl TryFromChunks for Data {
-///     async fn try_from_chunks(
-///         chunks: impl Stream<Item = Result<Bytes, TypedMultipartError>> + Send + Sync + Unpin,
-///         metadata: FieldMetadata,
-///     ) -> Result<Self, TypedMultipartError> {
-///         let string = String::try_from_chunks(chunks, metadata).await?;
-///         Ok(Data(string))
-///     }
-/// }
-/// ```
+#[deprecated(
+    since = "0.18.0",
+    note = "implement `TryFromField` instead, `MultipartField` enforces size limits"
+)]
 #[async_trait]
 pub trait TryFromChunks: Sized {
     /// Consume the input [`Stream`] of [`Bytes`] to create the supplied type.
@@ -42,6 +23,17 @@ pub trait TryFromChunks: Sized {
         chunks: impl Stream<Item = Result<Bytes, TypedMultipartError>> + Send + Sync + Unpin,
         metadata: FieldMetadata,
     ) -> Result<Self, TypedMultipartError>;
+}
+
+#[async_trait]
+impl<T> TryFromField for T
+where
+    T: TryFromChunks + Send + Sync,
+{
+    async fn try_from_field(field: MultipartField<'_>) -> Result<Self, TypedMultipartError> {
+        let metadata = FieldMetadata::from(&field);
+        T::try_from_chunks(field, metadata).await
+    }
 }
 
 #[async_trait]
@@ -270,8 +262,14 @@ fn get_field_name(name: Option<&str>) -> String {
 #[cfg_attr(all(coverage_nightly, test), coverage(off))]
 mod tests {
     use super::*;
+    use axum::Router;
+    use axum::extract::Multipart;
+    use axum::http::StatusCode;
+    use axum::routing::post;
+    use axum_test_helper::TestClient;
     use chrono_0_4::NaiveDate;
     use futures_util::stream;
+    use reqwest::multipart::Form;
     use std::fmt::Debug;
     use std::io::Read as _;
 
@@ -308,6 +306,24 @@ mod tests {
             matches!(res, Err(TypedMultipartError::WrongFieldType { ref field_name, .. }) if field_name == "test"),
             "{res:?}"
         );
+    }
+
+    #[tokio::test]
+    async fn try_from_field() {
+        let handler = async |mut multipart: Multipart| {
+            let field = multipart.next_field().await.unwrap().unwrap();
+            let res = String::try_from_field(MultipartField::new(field, None)).await;
+            assert_eq!(res.unwrap(), "Hello, world!");
+        };
+
+        let res = TestClient::new(Router::new().route("/", post(handler)))
+            .post("/")
+            .multipart(Form::new().text("data", "Hello, world!"))
+            .send()
+            .await
+            .unwrap();
+
+        assert_eq!(res.status(), StatusCode::OK);
     }
 
     #[tokio::test]

@@ -1,12 +1,11 @@
 use axum::Router;
-use axum::extract::multipart::Field;
 use axum::handler::Handler;
 use axum::http::StatusCode;
 use axum::routing::post;
 use axum_test_helper::TestClient;
 use axum_typed_multipart::{
-    FieldData, TryFromField as _, TryFromFieldWithState, TryFromMultipart, TypedMultipart,
-    TypedMultipartError, anyhow, async_trait,
+    FieldData, MultipartField, TryFromField as _, TryFromFieldWithState, TryFromMultipart,
+    TypedMultipart, TypedMultipartError, anyhow, async_trait,
 };
 use reqwest::multipart::Form;
 
@@ -23,11 +22,10 @@ where
     T: Into<u32> + Sync + Copy,
 {
     async fn try_from_field_with_state(
-        field: Field<'_>,
-        limit_bytes: Option<usize>,
+        field: MultipartField<'_>,
         state: &AppState<T>,
     ) -> Result<Self, TypedMultipartError> {
-        let position = u32::try_from_field(field, limit_bytes).await?;
+        let position = u32::try_from_field(field).await?;
         if position >= state.state_data.into() {
             Ok(Position(position))
         } else {
