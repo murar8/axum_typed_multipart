@@ -95,7 +95,7 @@ fn expand(
                     } else {
                         return ::core::result::Result::Err(
                             ::axum_typed_multipart::TypedMultipartError::DuplicateField {
-                                field_name: <::std::string::String as ::core::convert::From<&str>>::from(#name)
+                                field_name: ::std::borrow::ToOwned::to_owned(#name)
                             }
                         );
                     }
@@ -130,7 +130,7 @@ fn expand(
     let default_fields = required_fields.clone().filter(|FieldData { default, .. }| *default);
     let default_assignments = default_fields.map(|FieldData { ident, ty, .. }| {
         quote! {
-            let #ident: ::core::option::Option<#ty> = #ident.or_else(|| ::core::option::Option::Some(<#ty as ::core::default::Default>::default()));
+            let #ident: ::core::option::Option<#ty> = #ident.or_else(|| ::core::option::Option::Some(::core::default::Default::default()));
         }
     });
 
@@ -139,7 +139,7 @@ fn expand(
         quote! {
             let #ident = #ident.ok_or(
                 ::axum_typed_multipart::TypedMultipartError::MissingField {
-                    field_name: <::std::string::String as ::core::convert::From<&str>>::from(#field_name)
+                    field_name: ::std::borrow::ToOwned::to_owned(#field_name)
                 }
             )?;
         }
@@ -166,7 +166,7 @@ fn expand(
                     let __field_name__ = match __field__.name() {
                         | ::core::option::Option::Some("")
                         | ::core::option::Option::None => #missing_field_name_fallback,
-                        | ::core::option::Option::Some(name) => <::std::string::String as ::core::convert::From<&str>>::from(name),
+                        | ::core::option::Option::Some(name) => ::std::borrow::ToOwned::to_owned(name),
                     };
 
                     #(#assignments) else *
