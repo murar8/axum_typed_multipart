@@ -1,7 +1,10 @@
 use axum::Router;
 use axum::http::StatusCode;
 use axum::routing::post;
-use axum_typed_multipart::{TryFromMultipart, TypedMultipart, TypedMultipartError};
+use axum_typed_multipart::{
+    MultipartField, TryFromField as _, TryFromFieldWithState, TryFromMultipart, TypedMultipart,
+    TypedMultipartError,
+};
 
 /// A field that validates its value against application state.
 #[derive(Debug)]
@@ -14,45 +17,18 @@ struct State {
 }
 
 #[async_trait::async_trait]
-impl axum_typed_multipart::TryFromFieldWithState<State> for ValidatedField {
+impl TryFromFieldWithState<State> for ValidatedField {
     async fn try_from_field_with_state(
-        mut field: axum::extract::multipart::Field<'_>,
-        limit_bytes: Option<usize>,
+        field: MultipartField<'_>,
         state: &State,
     ) -> Result<Self, TypedMultipartError> {
-        let mut value = String::new();
-
-        while let Some(chunk) = field.chunk().await.map_err(anyhow::Error::from)? {
-            // SECURITY: Manual size limit handling is required for TryFromFieldWithState.
-            // Unlike TryFromField which can leverage TryFromChunks for automatic size checking,
-            // the stateful variant requires explicit implementation.
-            //
-            // When limit_bytes will be None:
-            // - Your type is private (not exposed in public API) AND
-            // - You don't use #[form_data(limit = "...")] on fields of this type
-            // In this case, you control all usage and can skip size checking if appropriate.
-            //
-            // When limit_bytes may have a value:
-            // - Your type is public (part of your API), OR
-            // - You use #[form_data(limit = "...")] on any field of this type
-            // You MUST enforce the limit to prevent denial-of-service attacks from unbounded uploads.
-            if let Some(limit) = limit_bytes
-                && value.len().checked_add(chunk.len()).is_none_or(|total| total > limit)
-            {
-                return Err(TypedMultipartError::FieldTooLarge {
-                    field_name: field.name().unwrap_or("unknown").to_owned(),
-                    limit_bytes: limit,
-                });
-            }
-            value.push_str(std::str::from_utf8(&chunk).map_err(anyhow::Error::from)?);
-        }
+        let value = String::try_from_field(field).await?;
 
         if state.allowed_values.contains(&value) {
             Ok(ValidatedField(value))
         } else {
-            Err(TypedMultipartError::Other {
-                source: anyhow::anyhow!("Value '{value}' is not allowed"),
-            })
+            let source = anyhow::anyhow!("Value '{value}' is not allowed");
+            Err(TypedMultipartError::Other { source })
         }
     }
 }

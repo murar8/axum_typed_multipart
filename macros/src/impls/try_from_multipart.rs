@@ -82,8 +82,9 @@ fn expand(
         .iter()
         .map(|field @ FieldData { ident, ty, limit, .. }| {
             let name = field.name(rename_all);
+            let multipart_field = quote! { ::axum_typed_multipart::MultipartField::new(__field__, #limit) };
             let value = quote! {
-                <_ as ::axum_typed_multipart::TryFromFieldWithState<_>>::try_from_field_with_state(__field__, #limit, state).await?
+                ::axum_typed_multipart::TryFromFieldWithState::try_from_field_with_state(#multipart_field, state).await?
             };
 
             let assignment = if matches_vec_signature(ty) {

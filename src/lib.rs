@@ -239,13 +239,16 @@
 //!
 //! If you would like to use a custom type for a field you need to implement the
 //! [`TryFromField`] trait for your type. This will allow the derive macro to
-//! generate the [`TryFromMultipart`] implementation automatically. Instead
-//! of implementing the trait directly, it is recommended to implement the
-//! [`TryFromChunks`] trait, which will automatically provide a [`TryFromField`]
-//! implementation with proper size limit handling.
+//! generate the [`TryFromMultipart`] implementation automatically. The
+//! [`MultipartField`] argument enforces the field size limit, so you can consume
+//! it as a stream or delegate to a built-in implementation, e.g.
+//! `String::try_from_field(field)`.
 //!
-//! To implement the [`TryFromChunks`] trait for external types you will need
+//! To implement the [`TryFromField`] trait for external types you will need
 //! to create a newtype wrapper and implement the trait for the wrapper.
+//! ```rust,no_run
+#![cfg_attr(doc, doc = include_str!("../examples/custom_type.rs"))]
+//! ```
 //!
 //! ### Custom error format
 //!
@@ -291,6 +294,7 @@ pub use axum_typed_multipart_macros::{TryFromField, TryFromMultipart};
 
 mod base_multipart;
 mod field_data;
+mod multipart_field;
 mod try_from_chunks;
 mod try_from_field;
 mod try_from_multipart;
@@ -301,6 +305,8 @@ pub(crate) mod util;
 
 pub use crate::base_multipart::BaseMultipart;
 pub use crate::field_data::{FieldData, FieldMetadata};
+pub use crate::multipart_field::MultipartField;
+#[expect(deprecated, reason = "TryFromChunks is deprecated")]
 pub use crate::try_from_chunks::TryFromChunks;
 pub use crate::try_from_field::{TryFromField, TryFromFieldWithState};
 pub use crate::try_from_multipart::{TryFromMultipart, TryFromMultipartWithState};
