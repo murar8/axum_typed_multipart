@@ -1,9 +1,6 @@
-use axum::Router;
 use axum::http::StatusCode;
-use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test_helper::{Form, TestClient};
 use axum_typed_multipart::{TryFromMultipart, TypedMultipart};
-use reqwest::multipart::Form;
 
 #[derive(TryFromMultipart)]
 struct Data {
@@ -12,51 +9,30 @@ struct Data {
 
 #[tokio::test]
 async fn bool_true() {
-    for field in
-        ["true", "True", "TRUE", "true", "1", "y", "Y", "yes", "Yes", "YES", "on", "On", "ON"]
-    {
-        let res = TestClient::new(Router::new().route(
-            "/",
-            post(async |TypedMultipart(data): TypedMultipart<Data>| {
-                assert!(data.bool_field);
-            }),
-        ))
-        .post("/")
-        .multipart(Form::new().text("bool_field", field))
-        .send()
-        .await
-        .unwrap();
+    let handler = async |TypedMultipart(data): TypedMultipart<Data>| assert!(data.bool_field);
+    let client = TestClient::from_handler(handler);
+    for field in ["true", "True", "TRUE", "1", "y", "Y", "yes", "Yes", "YES", "on", "On", "ON"] {
+        let form = Form::new().text("bool_field", field);
+        let res = client.post("/").multipart(form).await;
         assert_eq!(res.status(), StatusCode::OK);
     }
 }
 
 #[tokio::test]
 async fn bool_false() {
-    for field in
-        ["false", "False", "FALSE", "false", "0", "n", "N", "no", "No", "NO", "off", "Off", "OFF"]
-    {
-        let res = TestClient::new(Router::new().route(
-            "/",
-            post(async |TypedMultipart(data): TypedMultipart<Data>| {
-                assert!(!data.bool_field);
-            }),
-        ))
-        .post("/")
-        .multipart(Form::new().text("bool_field", field))
-        .send()
-        .await
-        .unwrap();
+    let handler = async |TypedMultipart(data): TypedMultipart<Data>| assert!(!data.bool_field);
+    let client = TestClient::from_handler(handler);
+    for field in ["false", "False", "FALSE", "0", "n", "N", "no", "No", "NO", "off", "Off", "OFF"] {
+        let form = Form::new().text("bool_field", field);
+        let res = client.post("/").multipart(form).await;
         assert_eq!(res.status(), StatusCode::OK);
     }
 }
 
 #[tokio::test]
 async fn bool_invalid() {
-    let res = TestClient::new(Router::new().route("/", post(async |_: TypedMultipart<Data>| {})))
-        .post("/")
-        .multipart(Form::new().text("bool_field", "invalid"))
-        .send()
-        .await
-        .unwrap();
+    let handler = async |_: TypedMultipart<Data>| {};
+    let form = Form::new().text("bool_field", "invalid");
+    let res = TestClient::from_handler(handler).post("/").multipart(form).await;
     assert_eq!(res.status(), StatusCode::BAD_REQUEST);
 }

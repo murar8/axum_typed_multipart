@@ -1,11 +1,8 @@
 #![expect(unused_parens, reason = "parenthesized field type is not a path")]
 
-use axum::Router;
 use axum::http::StatusCode;
-use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test_helper::{Form, TestClient};
 use axum_typed_multipart::{TryFromMultipart, TypedMultipart};
-use reqwest::multipart::Form;
 
 /// The fields are declared this way to make sure the derive macro supports all
 /// [`Option`] and [`Vec`] signatures.
@@ -54,12 +51,7 @@ async fn signatures() {
         .text("paren", "paren")
         .text("qself", "qself");
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
-        .post("/")
-        .multipart(form)
-        .send()
-        .await
-        .unwrap();
+    let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
     assert_eq!(res.status(), StatusCode::OK);
 }

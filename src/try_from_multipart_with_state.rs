@@ -37,10 +37,8 @@ where
 #[cfg_attr(all(coverage_nightly, test), coverage(off))]
 mod tests {
     use super::*;
-    use axum::Router;
-    use axum::routing::post;
-    use axum_test_helper::TestClient;
-    use reqwest::multipart::Form;
+    use axum::http::StatusCode;
+    use axum_test_helper::{Form, TestClient};
 
     struct Data {
         name: String,
@@ -62,11 +60,8 @@ mod tests {
             let res = Data::try_from_multipart_with_state(&mut multipart, &()).await;
             assert_eq!(res.unwrap().name, "Hello, world!");
         };
-        TestClient::new(Router::new().route("/", post(handler)))
-            .post("/")
-            .multipart(Form::new().text("name", "Hello, world!"))
-            .send()
-            .await
-            .unwrap();
+        let form = Form::new().text("name", "Hello, world!");
+        let res = TestClient::from_handler(handler).post("/").multipart(form).await;
+        assert_eq!(res.status(), StatusCode::OK);
     }
 }

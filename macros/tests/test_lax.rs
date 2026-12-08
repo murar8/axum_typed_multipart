@@ -1,9 +1,6 @@
-use axum::Router;
 use axum::http::StatusCode;
-use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test_helper::{Form, TestClient};
 use axum_typed_multipart::{TryFromMultipart, TypedMultipart};
-use reqwest::multipart::Form;
 
 #[derive(TryFromMultipart)]
 struct Data {
@@ -27,29 +24,18 @@ async fn field_order() {
         .text("unknown_field", "data") // should be ignored
         .text("", "data"); // should be ignored
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
-        .post("/")
-        .multipart(form)
-        .send()
-        .await
-        .unwrap();
+    let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
     assert_eq!(res.status(), StatusCode::OK);
 }
 
 #[tokio::test]
 async fn missing_field() {
-    async fn handler(_: TypedMultipart<Data>) {
-        panic!("should not be called");
-    }
+    let handler = async |_: TypedMultipart<Data>| unreachable!();
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
-        .post("/")
-        .multipart(Form::new().text("unknown_field", "data"))
-        .send()
-        .await
-        .unwrap();
+    let form = Form::new().text("unknown_field", "data");
+    let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
     assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-    assert_eq!(res.text().await.unwrap(), "field 'field' is required");
+    assert_eq!(res.text(), "field 'field' is required");
 }

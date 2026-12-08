@@ -61,11 +61,9 @@ where
 mod tests {
     use super::*;
     use crate::TryFromMultipart;
-    use axum::Router;
     use axum::extract::Multipart;
-    use axum::routing::post;
-    use axum_test_helper::TestClient;
-    use reqwest::multipart::Form;
+    use axum::http::StatusCode;
+    use axum_test_helper::{Form, TestClient};
 
     struct Data(String);
 
@@ -82,12 +80,8 @@ mod tests {
             assert_eq!(data.0, "data");
         }
 
-        TestClient::new(Router::new().route("/", post(handler)))
-            .post("/")
-            .multipart(Form::new())
-            .send()
-            .await
-            .unwrap();
+        let res = TestClient::from_handler(handler).post("/").multipart(Form::new()).await;
+        assert_eq!(res.status(), StatusCode::OK);
     }
 
     #[test]

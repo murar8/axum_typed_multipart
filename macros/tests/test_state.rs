@@ -2,12 +2,11 @@ use axum::Router;
 use axum::handler::Handler;
 use axum::http::StatusCode;
 use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test_helper::{Form, TestClient};
 use axum_typed_multipart::{
     FieldData, MultipartField, TryFromField as _, TryFromFieldWithState, TryFromMultipart,
     TypedMultipart, TypedMultipartError, anyhow, async_trait,
 };
-use reqwest::multipart::Form;
 
 #[derive(Clone)]
 struct AppState<T> {
@@ -53,7 +52,7 @@ fn create_test_client<H, T, S>(handler: H, state: S) -> TestClient
 where
     H: Handler<T, AppState<S>>,
     S: Clone + Sync + Send + 'static,
-    T: Send + Sync + 'static,
+    T: 'static,
 {
     TestClient::new(
         Router::new().route("/", post(handler)).with_state(AppState { state_data: state }),
@@ -74,22 +73,20 @@ async fn state_valid() {
         .text("items", "cheese")
         .text("default_value", "default")
         .text("position", "20");
-    let res = create_test_client(handler, 0u32).post("/").multipart(form).send().await.unwrap();
+    let res = create_test_client(handler, 0u32).post("/").multipart(form).await;
     assert_eq!(res.status(), StatusCode::OK);
 }
 
 #[tokio::test]
 async fn state_invalid() {
-    async fn handler(_: TypedMultipart<Data>) {
-        panic!("should not be called");
-    }
+    let handler = async |_: TypedMultipart<Data>| unreachable!();
     let form = Form::new()
         .text("name", "data")
         .text("items", "bread")
         .text("items", "cheese")
         .text("default_value", "default")
         .text("position", "5");
-    let res = create_test_client(handler, 10u32).post("/").multipart(form).send().await.unwrap();
+    let res = create_test_client(handler, 10u32).post("/").multipart(form).await;
     assert_eq!(res.status(), StatusCode::INTERNAL_SERVER_ERROR);
-    assert_eq!(res.text().await.unwrap(), "position must be greater than or equal to 10");
+    assert_eq!(res.text(), "position must be greater than or equal to 10");
 }

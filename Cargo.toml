@@ -42,7 +42,6 @@ optional = true
 [dev-dependencies]
 axum = { workspace = true, default-features = true }
 axum_test_helper = { path = "test_helper" }
-reqwest = { workspace = true }
 serde = { version = "1.0.194", features = ["derive"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 utoipa = "5.3.1"
@@ -66,7 +65,6 @@ categories = ["web-programming"]
 
 [workspace.dependencies]
 axum = { version = "0.8.1", default-features = false }
-reqwest = "0.12.12"
 tokio = "1.25.0"
 
 [workspace.lints.clippy]

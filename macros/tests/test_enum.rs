@@ -1,9 +1,6 @@
-use axum::Router;
 use axum::http::StatusCode;
-use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test_helper::{Form, TestClient};
 use axum_typed_multipart::{TryFromField, TryFromMultipart, TypedMultipart};
-use reqwest::multipart::Form;
 
 #[derive(Debug, PartialEq, TryFromField)]
 #[try_from_field(rename_all = "UPPERCASE")]
@@ -35,31 +32,19 @@ async fn enum_fields() {
         .text("interests", "MUSIC")
         .text("interests", "PROGRAMMING");
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
-        .post("/")
-        .multipart(form)
-        .send()
-        .await
-        .unwrap();
+    let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
     assert_eq!(res.status(), StatusCode::OK);
 }
 
 #[tokio::test]
 async fn enum_invalid_value() {
-    async fn handler(_: TypedMultipart<Data>) {
-        panic!("should not be called");
-    }
+    let handler = async |_: TypedMultipart<Data>| unreachable!();
 
     let form = Form::new().text("name", "John").text("interests", "JOGGING");
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
-        .post("/")
-        .multipart(form)
-        .send()
-        .await
-        .unwrap();
+    let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
     assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-    assert_eq!(res.text().await.unwrap(), "'JOGGING' is not a valid value for field 'interests'");
+    assert_eq!(res.text(), "'JOGGING' is not a valid value for field 'interests'");
 }

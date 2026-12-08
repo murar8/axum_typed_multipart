@@ -263,14 +263,11 @@ fn get_field_name(name: Option<&str>) -> String {
 #[cfg_attr(all(coverage_nightly, test), coverage(off))]
 mod tests {
     use super::*;
-    use axum::Router;
     use axum::extract::Multipart;
     use axum::http::StatusCode;
-    use axum::routing::post;
-    use axum_test_helper::TestClient;
+    use axum_test_helper::{Form, TestClient};
     use chrono_0_4::NaiveDate;
     use futures_util::stream;
-    use reqwest::multipart::Form;
     use std::fmt::Debug;
     use std::io::Read as _;
 
@@ -317,12 +314,8 @@ mod tests {
             assert_eq!(res.unwrap(), "Hello, world!");
         };
 
-        let res = TestClient::new(Router::new().route("/", post(handler)))
-            .post("/")
-            .multipart(Form::new().text("data", "Hello, world!"))
-            .send()
-            .await
-            .unwrap();
+        let form = Form::new().text("data", "Hello, world!");
+        let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
         assert_eq!(res.status(), StatusCode::OK);
     }

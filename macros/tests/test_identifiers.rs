@@ -1,9 +1,6 @@
-use axum::Router;
 use axum::http::StatusCode;
-use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test_helper::{Form, TestClient};
 use axum_typed_multipart::{TryFromMultipart, TypedMultipart};
-use reqwest::multipart::Form;
 
 #[derive(TryFromMultipart)]
 struct Data {
@@ -25,12 +22,7 @@ async fn identifiers() {
 
     let form = Form::new().text("standard", "data").text("raw", "bar").text("source", "baz");
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
-        .post("/")
-        .multipart(form)
-        .send()
-        .await
-        .unwrap();
+    let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
     assert_eq!(res.status(), StatusCode::OK);
 }
@@ -47,12 +39,8 @@ async fn rename_all() {
         assert_eq!(data.my_field, "value");
     };
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
-        .post("/")
-        .multipart(Form::new().text("myField", "value"))
-        .send()
-        .await
-        .unwrap();
+    let form = Form::new().text("myField", "value");
+    let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
     assert_eq!(res.status(), StatusCode::OK);
 }
