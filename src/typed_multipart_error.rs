@@ -114,10 +114,8 @@ impl IntoResponse for TypedMultipartError {
 #[cfg_attr(all(coverage_nightly, test), coverage(off))]
 mod tests {
     use super::*;
-    use axum::Router;
     use axum::extract::{FromRequest, Multipart, Request};
     use axum::http::header;
-    use axum::routing::post;
     use axum_test_helper::TestClient;
 
     struct Data;
@@ -135,44 +133,43 @@ mod tests {
         }
     }
 
-    fn create_client() -> TestClient {
-        async fn handler(_: Data) {
-            panic!("should never be called")
-        }
-        TestClient::new(Router::new().route("/", post(handler)))
+    async fn rejected(_: Data) {
+        unreachable!()
     }
 
     #[tokio::test]
     async fn invalid_request() {
-        let res = create_client().post("/").json(&"{}").send().await.unwrap();
+        let res = TestClient::from_handler(rejected)
+            .post("/")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body("{}")
+            .await;
         assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-        assert!(res.text().await.unwrap().contains("request is malformed"));
+        assert!(res.text().contains("request is malformed"));
     }
 
     #[tokio::test]
     async fn invalid_request_body() {
-        let res = create_client()
+        let res = TestClient::from_handler(rejected)
             .post("/")
-            .header(header::CONTENT_TYPE.as_str(), "multipart/form-data; boundary=BOUNDARY")
+            .header(header::CONTENT_TYPE, "multipart/form-data; boundary=BOUNDARY")
             .body("BOUNDARY\r\n\r\nBOUNDARY--\r\n")
-            .send()
-            .await
-            .unwrap();
+            .await;
 
         assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-        assert!(res.text().await.unwrap().contains("request body is malformed"));
+        assert!(res.text().contains("request body is malformed"));
     }
 
-    #[tokio::test]
-    async fn missing_field() {
+    #[test]
+    fn missing_field() {
         let field_name = "data".to_owned();
         let error = TypedMultipartError::MissingField { field_name };
         assert_eq!(error.get_status(), StatusCode::BAD_REQUEST);
         assert_eq!(error.to_string(), "field 'data' is required");
     }
 
-    #[tokio::test]
-    async fn wrong_field_type() {
+    #[test]
+    fn wrong_field_type() {
         let field_name = "data".to_owned();
         let wanted_type = "bar".to_owned();
         let source = anyhow::anyhow!("invalid type");
@@ -181,24 +178,24 @@ mod tests {
         assert_eq!(error.to_string(), "field 'data' must be of type 'bar': invalid type");
     }
 
-    #[tokio::test]
-    async fn duplicate_field() {
+    #[test]
+    fn duplicate_field() {
         let field_name = "data".to_owned();
         let error = TypedMultipartError::DuplicateField { field_name };
         assert_eq!(error.get_status(), StatusCode::BAD_REQUEST);
         assert_eq!(error.to_string(), "field 'data' is already present");
     }
 
-    #[tokio::test]
-    async fn unknown_field() {
+    #[test]
+    fn unknown_field() {
         let field_name = "data".to_owned();
         let error = TypedMultipartError::UnknownField { field_name };
         assert_eq!(error.get_status(), StatusCode::BAD_REQUEST);
         assert_eq!(error.to_string(), "field 'data' is not expected");
     }
 
-    #[tokio::test]
-    async fn invalid_enum_value() {
+    #[test]
+    fn invalid_enum_value() {
         let field_name = "status".to_owned();
         let value = "invalid".to_owned();
         let error = TypedMultipartError::InvalidEnumValue { field_name, value };
@@ -206,15 +203,15 @@ mod tests {
         assert_eq!(error.to_string(), "'invalid' is not a valid value for field 'status'");
     }
 
-    #[tokio::test]
-    async fn nameless_field() {
+    #[test]
+    fn nameless_field() {
         let error = TypedMultipartError::NamelessField;
         assert_eq!(error.get_status(), StatusCode::BAD_REQUEST);
         assert_eq!(error.to_string(), "field name is empty");
     }
 
-    #[tokio::test]
-    async fn field_too_large() {
+    #[test]
+    fn field_too_large() {
         let field_name = "data".to_owned();
         let limit_bytes = 42;
         let error = TypedMultipartError::FieldTooLarge { field_name, limit_bytes };
@@ -222,8 +219,8 @@ mod tests {
         assert_eq!(error.to_string(), "field 'data' is larger than 42 bytes");
     }
 
-    #[tokio::test]
-    async fn other() {
+    #[test]
+    fn other() {
         let source = anyhow::anyhow!("data");
         let error = TypedMultipartError::Other { source };
         assert_eq!(error.get_status(), StatusCode::INTERNAL_SERVER_ERROR);

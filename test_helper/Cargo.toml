@@ -10,11 +10,9 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
-axum = { workspace = true, features = ["http2", "tokio"] }
-reqwest = { workspace = true, features = ["json", "multipart"] }
-tokio = { workspace = true }
-tower = { version = "0.5.2", default-features = false, features = ["make"] }
-tower-service = "0.3.3"
+axum = { workspace = true }
+reqwest = { version = "0.12.12", default-features = false, features = ["multipart"] }
+tower = { version = "0.5.2", default-features = false, features = ["util"] }
 
 [lints]
 workspace = true

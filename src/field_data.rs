@@ -47,12 +47,9 @@ where
 #[cfg_attr(all(coverage_nightly, test), coverage(off))]
 mod tests {
     use super::*;
-    use axum::Router;
     use axum::extract::Multipart;
     use axum::http::StatusCode;
-    use axum::routing::post;
-    use axum_test_helper::TestClient;
-    use reqwest::multipart::{Form, Part};
+    use axum_test_helper::{Form, Part, TestClient};
 
     #[tokio::test]
     async fn field_data() {
@@ -71,12 +68,8 @@ mod tests {
 
         let part = Part::text("test").file_name("test.txt").mime_str("text/plain").unwrap();
 
-        let res = TestClient::new(Router::new().route("/", post(handler)))
-            .post("/")
-            .multipart(Form::new().part("input_file", part))
-            .send()
-            .await
-            .unwrap();
+        let form = Form::new().part("input_file", part);
+        let res = TestClient::from_handler(handler).post("/").multipart(form).await;
 
         assert_eq!(res.status(), StatusCode::OK);
     }
