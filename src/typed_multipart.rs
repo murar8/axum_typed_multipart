@@ -64,8 +64,8 @@ mod tests {
     use axum::Router;
     use axum::extract::Multipart;
     use axum::routing::post;
-    use axum_test_helper::TestClient;
-    use reqwest::multipart::Form;
+    use axum_test::TestServer;
+    use axum_test::multipart::MultipartForm;
 
     struct Data(String);
 
@@ -82,12 +82,11 @@ mod tests {
             assert_eq!(data.0, "data");
         }
 
-        TestClient::new(Router::new().route("/", post(handler)))
+        TestServer::new(Router::new().route("/", post(handler)))
             .post("/")
-            .multipart(Form::new())
-            .send()
+            .multipart(MultipartForm::new())
             .await
-            .unwrap();
+            .assert_status_ok();
     }
 
     #[test]

@@ -39,8 +39,8 @@ mod tests {
     use super::*;
     use axum::Router;
     use axum::routing::post;
-    use axum_test_helper::TestClient;
-    use reqwest::multipart::Form;
+    use axum_test::TestServer;
+    use axum_test::multipart::MultipartForm;
 
     struct Data {
         name: String,
@@ -62,11 +62,10 @@ mod tests {
             let res = Data::try_from_multipart_with_state(&mut multipart, &()).await;
             assert_eq!(res.unwrap().name, "Hello, world!");
         };
-        TestClient::new(Router::new().route("/", post(handler)))
+        TestServer::new(Router::new().route("/", post(handler)))
             .post("/")
-            .multipart(Form::new().text("name", "Hello, world!"))
-            .send()
+            .multipart(MultipartForm::new().add_text("name", "Hello, world!"))
             .await
-            .unwrap();
+            .assert_status_ok();
     }
 }

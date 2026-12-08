@@ -265,12 +265,11 @@ mod tests {
     use super::*;
     use axum::Router;
     use axum::extract::Multipart;
-    use axum::http::StatusCode;
     use axum::routing::post;
-    use axum_test_helper::TestClient;
+    use axum_test::TestServer;
+    use axum_test::multipart::MultipartForm;
     use chrono_0_4::NaiveDate;
     use futures_util::stream;
-    use reqwest::multipart::Form;
     use std::fmt::Debug;
     use std::io::Read as _;
 
@@ -317,14 +316,11 @@ mod tests {
             assert_eq!(res.unwrap(), "Hello, world!");
         };
 
-        let res = TestClient::new(Router::new().route("/", post(handler)))
+        TestServer::new(Router::new().route("/", post(handler)))
             .post("/")
-            .multipart(Form::new().text("data", "Hello, world!"))
-            .send()
+            .multipart(MultipartForm::new().add_text("data", "Hello, world!"))
             .await
-            .unwrap();
-
-        assert_eq!(res.status(), StatusCode::OK);
+            .assert_status_ok();
     }
 
     #[tokio::test]

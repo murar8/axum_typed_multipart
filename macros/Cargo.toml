@@ -24,9 +24,8 @@ ubyte = "0.10.4"
 
 [dev-dependencies]
 axum = { workspace = true }
-axum_test_helper = { path = "../test_helper" }
+axum-test = { workspace = true }
 axum_typed_multipart = { path = ".." }
-reqwest = { workspace = true }
 tokio = { workspace = true, features = ["macros"] }
 trybuild = "1.0.114"
 

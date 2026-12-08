@@ -41,8 +41,7 @@ optional = true
 
 [dev-dependencies]
 axum = { workspace = true, default-features = true }
-axum_test_helper = { path = "test_helper" }
-reqwest = { workspace = true }
+axum-test = { workspace = true }
 serde = { version = "1.0.194", features = ["derive"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 utoipa = "5.3.1"
@@ -52,7 +51,7 @@ utoipa-rapidoc = { version = "6.0.0", features = ["axum"] }
 workspace = true
 
 [workspace]
-members = ["macros", "test_helper"]
+members = ["macros"]
 
 [workspace.package]
 version = "0.0.0"
@@ -66,7 +65,7 @@ categories = ["web-programming"]
 
 [workspace.dependencies]
 axum = { version = "0.8.1", default-features = false }
-reqwest = "0.12.12"
+axum-test = "21.1.0"
 tokio = "1.25.0"
 
 [workspace.lints.clippy]

@@ -49,10 +49,9 @@ mod tests {
     use super::*;
     use axum::Router;
     use axum::extract::Multipart;
-    use axum::http::StatusCode;
     use axum::routing::post;
-    use axum_test_helper::TestClient;
-    use reqwest::multipart::{Form, Part};
+    use axum_test::TestServer;
+    use axum_test::multipart::{MultipartForm, Part};
 
     #[tokio::test]
     async fn field_data() {
@@ -69,15 +68,11 @@ mod tests {
             assert_eq!(field_data.contents, "test");
         };
 
-        let part = Part::text("test").file_name("test.txt").mime_str("text/plain").unwrap();
-
-        let res = TestClient::new(Router::new().route("/", post(handler)))
+        let part = Part::text("test").file_name("test.txt");
+        TestServer::new(Router::new().route("/", post(handler)))
             .post("/")
-            .multipart(Form::new().part("input_file", part))
-            .send()
+            .multipart(MultipartForm::new().add_part("input_file", part))
             .await
-            .unwrap();
-
-        assert_eq!(res.status(), StatusCode::OK);
+            .assert_status_ok();
     }
 }

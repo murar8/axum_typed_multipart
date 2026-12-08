@@ -37,10 +37,9 @@ mod tests {
     use super::*;
     use axum::Router;
     use axum::extract::Multipart;
-    use axum::http::StatusCode;
     use axum::routing::post;
-    use axum_test_helper::TestClient;
-    use reqwest::multipart::Form;
+    use axum_test::TestServer;
+    use axum_test::multipart::MultipartForm;
 
     #[derive(Clone)]
     struct State(String);
@@ -68,13 +67,10 @@ mod tests {
             assert_eq!(res.unwrap().0, "Hello, world!");
         };
 
-        let res = TestClient::new(Router::new().route("/", post(handler)))
+        TestServer::new(Router::new().route("/", post(handler)))
             .post("/")
-            .multipart(Form::new().text("data", "world!"))
-            .send()
+            .multipart(MultipartForm::new().add_text("data", "world!"))
             .await
-            .unwrap();
-
-        assert_eq!(res.status(), StatusCode::OK);
+            .assert_status_ok();
     }
 }

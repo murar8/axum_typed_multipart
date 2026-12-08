@@ -1,9 +1,8 @@
 use axum::Router;
-use axum::http::StatusCode;
 use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test::TestServer;
+use axum_test::multipart::MultipartForm;
 use axum_typed_multipart::{TryFromMultipart, TypedMultipart};
-use reqwest::multipart::Form;
 
 #[derive(TryFromMultipart)]
 struct Data {
@@ -25,12 +24,9 @@ async fn defaults() {
         assert_eq!(data.list_field, Vec::<String>::default());
     };
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
+    TestServer::new(Router::new().route("/", post(handler)))
         .post("/")
-        .multipart(Form::new().text("data", "bar"))
-        .send()
+        .multipart(MultipartForm::new().add_text("data", "bar"))
         .await
-        .unwrap();
-
-    assert_eq!(res.status(), StatusCode::OK);
+        .assert_status_ok();
 }

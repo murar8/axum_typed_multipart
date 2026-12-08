@@ -1,9 +1,8 @@
 use axum::Router;
-use axum::http::StatusCode;
 use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test::TestServer;
+use axum_test::multipart::MultipartForm;
 use axum_typed_multipart::{TryFromMultipart, TypedMultipart};
-use reqwest::multipart::Form;
 
 #[derive(TryFromMultipart)]
 #[try_from_multipart(strict)]
@@ -22,19 +21,16 @@ async fn strict() {
         assert_eq!(data.default_value, "default");
     }
 
-    let form = Form::new()
-        .text("name", "data")
-        .text("items", "bread")
-        .text("items", "cheese")
-        .text("default_value", "default");
-    let res = TestClient::new(Router::new().route("/", post(handler)))
+    let form = MultipartForm::new()
+        .add_text("name", "data")
+        .add_text("items", "bread")
+        .add_text("items", "cheese")
+        .add_text("default_value", "default");
+    TestServer::new(Router::new().route("/", post(handler)))
         .post("/")
         .multipart(form)
-        .send()
         .await
-        .unwrap();
-
-    assert_eq!(res.status(), StatusCode::OK);
+        .assert_status_ok();
 }
 
 #[tokio::test]
@@ -43,15 +39,12 @@ async fn strict_unknown_field() {
         panic!("should not be called");
     }
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
+    TestServer::new(Router::new().route("/", post(handler)))
         .post("/")
-        .multipart(Form::new().text("unknown_field", "data"))
-        .send()
+        .multipart(MultipartForm::new().add_text("unknown_field", "data"))
         .await
-        .unwrap();
-
-    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-    assert_eq!(res.text().await.unwrap(), "field 'unknown_field' is not expected");
+        .assert_status_bad_request()
+        .assert_text("field 'unknown_field' is not expected");
 }
 
 #[tokio::test]
@@ -60,15 +53,12 @@ async fn strict_duplicate_field() {
         panic!("should not be called");
     }
 
-    let res = TestClient::new(Router::new().route("/", post(handler)))
+    TestServer::new(Router::new().route("/", post(handler)))
         .post("/")
-        .multipart(Form::new().text("name", "data").text("name", "bar"))
-        .send()
+        .multipart(MultipartForm::new().add_text("name", "data").add_text("name", "bar"))
         .await
-        .unwrap();
-
-    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-    assert_eq!(res.text().await.unwrap(), "field 'name' is already present");
+        .assert_status_bad_request()
+        .assert_text("field 'name' is already present");
 }
 
 #[tokio::test]
@@ -77,19 +67,13 @@ async fn strict_missing_field_name() {
         panic!("should not be called");
     }
 
-    // TODO: The multipart/form-data spec allows for having fields without a
-    // name, but reqwest does not support adding them to the form. Currently we
-    // are only testing fields with empty name but not missing ones. We should
-    // find a way to test this.
-    let form = Form::new().text("", "data");
-
-    let res = TestClient::new(Router::new().route("/", post(handler)))
+    let server = TestServer::new(Router::new().route("/", post(handler)));
+    let empty = server.post("/").multipart(MultipartForm::new().add_text("", "data"));
+    let nameless = server
         .post("/")
-        .multipart(form)
-        .send()
-        .await
-        .unwrap();
-
-    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-    assert_eq!(res.text().await.unwrap(), "field name is empty");
+        .content_type("multipart/form-data; boundary=B")
+        .bytes("--B\r\nContent-Disposition: form-data\r\n\r\ndata\r\n--B--\r\n".into());
+    for request in [empty, nameless] {
+        request.await.assert_status_bad_request().assert_text("field name is empty");
+    }
 }

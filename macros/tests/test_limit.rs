@@ -2,9 +2,9 @@ use axum::Router;
 use axum::body::Bytes;
 use axum::http::StatusCode;
 use axum::routing::post;
-use axum_test_helper::TestClient;
+use axum_test::TestServer;
+use axum_test::multipart::MultipartForm;
 use axum_typed_multipart::{TryFromMultipart, TypedMultipart};
-use reqwest::multipart::Form;
 
 #[expect(dead_code, reason = "fields never read")]
 #[derive(TryFromMultipart)]
@@ -54,16 +54,14 @@ async fn limit() {
         },
     ];
 
+    let server =
+        TestServer::new(Router::new().route("/", post(async |_: TypedMultipart<Data>| {})));
     for Test { field, size, status, error } in tests {
-        let res =
-            TestClient::new(Router::new().route("/", post(async |_: TypedMultipart<Data>| {})))
-                .post("/")
-                .multipart(Form::new().text(field, "x".repeat(size)))
-                .send()
-                .await
-                .unwrap();
-
-        assert_eq!(res.status(), status);
-        assert_eq!(res.text().await.unwrap(), error.unwrap_or(""));
+        server
+            .post("/")
+            .multipart(MultipartForm::new().add_text(field, "x".repeat(size)))
+            .await
+            .assert_status(status)
+            .assert_text(error.unwrap_or(""));
     }
 }

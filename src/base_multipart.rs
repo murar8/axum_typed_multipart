@@ -82,10 +82,9 @@ mod tests {
     use crate::TryFromMultipart;
     use async_trait::async_trait;
     use axum::Router;
-    use axum::http::StatusCode;
     use axum::routing::post;
-    use axum_test_helper::TestClient;
-    use reqwest::multipart::Form;
+    use axum_test::TestServer;
+    use axum_test::multipart::MultipartForm;
 
     struct Data(String);
 
@@ -111,33 +110,28 @@ mod tests {
             assert_eq!(data.0, "data");
         }
 
-        TestClient::new(Router::new().route("/", post(handler)))
+        TestServer::new(Router::new().route("/", post(handler)))
             .post("/")
-            .multipart(Form::new().text("data", "data"))
-            .send()
+            .multipart(MultipartForm::new().add_text("data", "data"))
             .await
-            .unwrap();
+            .assert_status_ok();
     }
 
     #[tokio::test]
     async fn invalid_request() {
-        let res = TestClient::new(Router::new().route("/", post(rejected)))
+        TestServer::new(Router::new().route("/", post(rejected)))
             .post("/")
-            .send()
             .await
-            .unwrap();
-        assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+            .assert_status_bad_request();
     }
 
     #[tokio::test]
     async fn missing_field() {
-        let res = TestClient::new(Router::new().route("/", post(rejected)))
+        TestServer::new(Router::new().route("/", post(rejected)))
             .post("/")
-            .multipart(Form::new())
-            .send()
+            .multipart(MultipartForm::new())
             .await
-            .unwrap();
-        assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+            .assert_status_bad_request();
     }
 
     #[test]

@@ -116,9 +116,8 @@ mod tests {
     use super::*;
     use axum::Router;
     use axum::extract::{FromRequest, Multipart, Request};
-    use axum::http::header;
     use axum::routing::post;
-    use axum_test_helper::TestClient;
+    use axum_test::TestServer;
 
     struct Data;
 
@@ -135,32 +134,32 @@ mod tests {
         }
     }
 
-    fn create_client() -> TestClient {
+    fn create_server() -> TestServer {
         async fn handler(_: Data) {
             panic!("should never be called")
         }
-        TestClient::new(Router::new().route("/", post(handler)))
+        TestServer::new(Router::new().route("/", post(handler)))
     }
 
     #[tokio::test]
     async fn invalid_request() {
-        let res = create_client().post("/").json(&"{}").send().await.unwrap();
-        assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-        assert!(res.text().await.unwrap().contains("request is malformed"));
+        create_server()
+            .post("/")
+            .json(&"{}")
+            .await
+            .assert_status_bad_request()
+            .assert_text_contains("request is malformed");
     }
 
     #[tokio::test]
     async fn invalid_request_body() {
-        let res = create_client()
+        create_server()
             .post("/")
-            .header(header::CONTENT_TYPE.as_str(), "multipart/form-data; boundary=BOUNDARY")
-            .body("BOUNDARY\r\n\r\nBOUNDARY--\r\n")
-            .send()
+            .content_type("multipart/form-data; boundary=BOUNDARY")
+            .bytes("BOUNDARY\r\n\r\nBOUNDARY--\r\n".into())
             .await
-            .unwrap();
-
-        assert_eq!(res.status(), StatusCode::BAD_REQUEST);
-        assert!(res.text().await.unwrap().contains("request body is malformed"));
+            .assert_status_bad_request()
+            .assert_text_contains("request body is malformed");
     }
 
     #[tokio::test]
