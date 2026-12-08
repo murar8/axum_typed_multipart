@@ -296,6 +296,7 @@ mod base_multipart;
 mod field_data;
 mod field_metadata;
 mod multipart_field;
+mod str_to_bool;
 mod try_from_chunks;
 mod try_from_field;
 mod try_from_field_with_state;
@@ -303,8 +304,6 @@ mod try_from_multipart;
 mod try_from_multipart_with_state;
 mod typed_multipart;
 mod typed_multipart_error;
-
-pub(crate) mod util;
 
 pub use crate::base_multipart::BaseMultipart;
 pub use crate::field_data::FieldData;

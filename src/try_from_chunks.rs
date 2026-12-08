@@ -1,6 +1,7 @@
 #![expect(deprecated, reason = "TryFromChunks is deprecated")]
 
-use crate::{FieldMetadata, MultipartField, TryFromField, TypedMultipartError, util};
+use crate::str_to_bool::str_to_bool;
+use crate::{FieldMetadata, MultipartField, TryFromField, TypedMultipartError};
 use async_trait::async_trait;
 use axum::body::Bytes;
 use bytes::BytesMut;
@@ -79,7 +80,7 @@ impl TryFromChunks for bool {
         let field_name = get_field_name(metadata.name.as_deref());
         let str = String::try_from_chunks(chunks, metadata).await?;
 
-        util::str_to_bool(&str).ok_or(TypedMultipartError::WrongFieldType {
+        str_to_bool(&str).ok_or(TypedMultipartError::WrongFieldType {
             field_name,
             wanted_type: type_name::<bool>().to_owned(),
             source: anyhow::anyhow!("Invalid boolean value"),
