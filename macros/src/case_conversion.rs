@@ -1,6 +1,3 @@
-use std::error::Error;
-use std::fmt::{self, Display, Formatter};
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RenameCase {
     Snake,
@@ -11,25 +8,20 @@ pub enum RenameCase {
     Upper,
 }
 
-#[derive(Debug, Clone)]
-pub struct InvalidCase;
-
-impl Display for InvalidCase {
-    fn fmt(&self, f: &mut Formatter) -> fmt::Result {
-        write!(f, "invalid case conversion option")
-    }
-}
-
-impl Error for InvalidCase {}
-
 impl darling::FromMeta for RenameCase {
     fn from_string(value: &str) -> darling::Result<Self> {
-        Self::try_from(value).map_err(|InvalidCase| {
-            darling::Error::unknown_value_with_alts(
+        match value {
+            "snake_case" => Ok(Self::Snake),
+            "kebab-case" => Ok(Self::Kebab),
+            "camelCase" => Ok(Self::Camel),
+            "PascalCase" => Ok(Self::Pascal),
+            "lowercase" => Ok(Self::Lower),
+            "UPPERCASE" => Ok(Self::Upper),
+            _ => Err(darling::Error::unknown_value_with_alts(
                 value,
-                &["snake_case", "camelCase", "PascalCase", "kebab-case", "UPPERCASE", "lowercase"],
-            )
-        })
+                &["snake_case", "kebab-case", "camelCase", "PascalCase", "lowercase", "UPPERCASE"],
+            )),
+        }
     }
 }
 
@@ -46,26 +38,11 @@ impl RenameCase {
     }
 }
 
-impl TryFrom<&str> for RenameCase {
-    type Error = InvalidCase;
-
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
-        match value {
-            "snake_case" => Ok(Self::Snake),
-            "kebab-case" => Ok(Self::Kebab),
-            "camelCase" => Ok(Self::Camel),
-            "PascalCase" => Ok(Self::Pascal),
-            "UPPERCASE" => Ok(Self::Upper),
-            "lowercase" => Ok(Self::Lower),
-            _ => Err(InvalidCase),
-        }
-    }
-}
-
 #[cfg(test)]
 #[cfg_attr(all(coverage_nightly, test), coverage(off))]
 mod tests {
     use super::*;
+    use darling::FromMeta as _;
 
     fn test_convert_case<const N: usize>(case: RenameCase, should_be: &str, variants: [&str; N]) {
         for variant in variants {
@@ -128,19 +105,21 @@ mod tests {
     }
 
     #[test]
-    fn try_from_valid() {
-        assert_eq!(RenameCase::try_from("snake_case").unwrap(), RenameCase::Snake);
-        assert_eq!(RenameCase::try_from("kebab-case").unwrap(), RenameCase::Kebab);
-        assert_eq!(RenameCase::try_from("camelCase").unwrap(), RenameCase::Camel);
-        assert_eq!(RenameCase::try_from("PascalCase").unwrap(), RenameCase::Pascal);
-        assert_eq!(RenameCase::try_from("UPPERCASE").unwrap(), RenameCase::Upper);
-        assert_eq!(RenameCase::try_from("lowercase").unwrap(), RenameCase::Lower);
+    fn from_string_valid() {
+        assert_eq!(RenameCase::from_string("snake_case").unwrap(), RenameCase::Snake);
+        assert_eq!(RenameCase::from_string("kebab-case").unwrap(), RenameCase::Kebab);
+        assert_eq!(RenameCase::from_string("camelCase").unwrap(), RenameCase::Camel);
+        assert_eq!(RenameCase::from_string("PascalCase").unwrap(), RenameCase::Pascal);
+        assert_eq!(RenameCase::from_string("UPPERCASE").unwrap(), RenameCase::Upper);
+        assert_eq!(RenameCase::from_string("lowercase").unwrap(), RenameCase::Lower);
     }
 
     #[test]
-    fn try_from_err() {
-        let error = RenameCase::try_from("invalid_case").unwrap_err();
-        assert!(matches!(error, InvalidCase));
-        assert_eq!(error.to_string(), "invalid case conversion option");
+    fn from_string_err() {
+        let error = RenameCase::from_string("invalid_case").unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "Unknown value: `invalid_case`. Available values: `PascalCase`, `UPPERCASE`, `camelCase`, `kebab-case`, `lowercase`, `snake_case`"
+        );
     }
 }
