@@ -18,6 +18,10 @@ rust_decimal_1 = ["dep:rust_decimal_1"]
 tempfile_3 = ["dep:tempfile_3", "dep:tokio"]
 uuid_1 = ["dep:uuid_1"]
 
+[[example]]
+name = "upload"
+required-features = ["tempfile_3"]
+
 [dependencies]
 anyhow = "1.0.72"
 async-trait = "0.1.84"

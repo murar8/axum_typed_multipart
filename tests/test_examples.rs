@@ -21,6 +21,7 @@ mod state;
 #[expect(dead_code, reason = "used by example main")]
 mod type_safe_enums;
 
+#[cfg(feature = "tempfile_3")]
 #[path = "../examples/upload.rs"]
 #[expect(dead_code, reason = "used by example main")]
 mod upload;
@@ -118,6 +119,7 @@ async fn enum_invalid() {
 
 // upload.rs tests
 
+#[cfg(feature = "tempfile_3")]
 #[tokio::test]
 async fn upload_success() {
     let file_part = Part::bytes(b"test content".to_vec()).file_name("test.txt");
@@ -126,6 +128,7 @@ async fn upload_success() {
     assert_eq!(res.status(), StatusCode::CREATED);
 }
 
+#[cfg(feature = "tempfile_3")]
 #[tokio::test]
 async fn upload_missing_file() {
     let form = Form::new().text("author", "testuser");

@@ -7,7 +7,7 @@ use async_trait::async_trait;
 /// Useful for file uploads or any field where metadata (filename, content-type, headers)
 /// is needed alongside the actual content.
 ///
-/// Automatically implements [`TryFromField`](crate::TryFromField) when `T` implements it.
+/// Implements [`TryFromFieldWithState<S>`](crate::TryFromFieldWithState) when `T` does.
 ///
 /// ## Example
 ///

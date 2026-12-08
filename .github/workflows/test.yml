@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions-rust-lang/setup-rust-toolchain@v2
-      - run: cargo test --workspace --all-targets --no-default-features
+      - run: cargo test -p axum_typed_multipart --all-targets --no-default-features
 
   doctest:
     runs-on: ubuntu-latest

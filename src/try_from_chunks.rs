@@ -8,6 +8,7 @@ use bytes::BytesMut;
 use futures_core::stream::Stream;
 use futures_util::stream::StreamExt as _;
 use std::any::type_name;
+#[cfg(any(feature = "chrono_0_4", feature = "rust_decimal_1"))]
 use std::str::FromStr;
 
 /// Types that can be created from a [`Stream`] of [`Bytes`].
@@ -266,9 +267,11 @@ mod tests {
     use axum::extract::Multipart;
     use axum::http::StatusCode;
     use axum_test_helper::{Form, TestClient};
+    #[cfg(feature = "chrono_0_4")]
     use chrono_0_4::NaiveDate;
     use futures_util::stream;
     use std::fmt::Debug;
+    #[cfg(feature = "tempfile_3")]
     use std::io::Read as _;
 
     fn create_chunks(
@@ -428,6 +431,7 @@ mod tests {
         test_try_from_chunks_invalid::<char>("invalid").await;
     }
 
+    #[cfg(feature = "uuid_1")]
     #[tokio::test]
     async fn try_from_chunks_uuid() {
         let valid_input = "550e8400-e29b-41d4-a716-446655440000";
@@ -436,6 +440,7 @@ mod tests {
         test_try_from_chunks_invalid::<uuid_1::Uuid>("invalid").await;
     }
 
+    #[cfg(feature = "chrono_0_4")]
     #[tokio::test]
     async fn try_from_chunks_chrono_datetime_fixed() {
         type DateTime = chrono_0_4::DateTime<chrono_0_4::FixedOffset>;
@@ -445,6 +450,7 @@ mod tests {
         test_try_from_chunks_invalid::<DateTime>("invalid").await;
     }
 
+    #[cfg(feature = "chrono_0_4")]
     #[tokio::test]
     async fn try_from_chunks_chrono_datetime_utc() {
         type DateTime = chrono_0_4::DateTime<chrono_0_4::Utc>;
@@ -454,6 +460,7 @@ mod tests {
         test_try_from_chunks_invalid::<DateTime>(Bytes::from_static(&[0, 159, 146, 150])).await;
     }
 
+    #[cfg(feature = "rust_decimal_1")]
     #[tokio::test]
     async fn try_from_chunks_rust_decimal() {
         let valid_input = "1.50";
@@ -463,6 +470,7 @@ mod tests {
         test_try_from_chunks_invalid::<rust_decimal_1::Decimal>(Bytes::from_static(&[0x80])).await;
     }
 
+    #[cfg(feature = "chrono_0_4")]
     #[tokio::test]
     async fn try_from_chunks_chrono_native_date_fixed() {
         let valid_input = "2024-01-01";
@@ -472,6 +480,7 @@ mod tests {
         test_try_from_chunks_invalid::<NaiveDate>(Bytes::from_static(&[0x80])).await;
     }
 
+    #[cfg(feature = "tempfile_3")]
     #[tokio::test]
     async fn try_from_chunks_named_temp_file() {
         let chunks = create_chunks("Hello, dear world!");

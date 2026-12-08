@@ -83,7 +83,7 @@ language = "system"
 entry = "cargo clippy"
 files = '(\.rs$|(^|/)Cargo\.(toml|lock)$|(^|/)\.?clippy\.toml$)'
 pass_filenames = false
-args = ["--workspace", "--all-features", "--all-targets", "--", "-Dwarnings"]
+args = ["--workspace", "--all-features", "--all-targets", '--config=build.warnings="deny"']
 
 [[repos.hooks]]
 id = "cargo-doc"

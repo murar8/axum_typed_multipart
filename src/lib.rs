@@ -136,14 +136,15 @@
 //! `limit` parameter of the `form_data` attribute. The limit accepts human-readable byte units
 //! (e.g., `"1MB"`, `"512KB"`, `"1GiB"`) or `"unlimited"` to explicitly disable limits.
 //! ```rust
+//! use axum::body::Bytes;
 //! use axum_typed_multipart::TryFromMultipart;
 //!
 //! #[derive(TryFromMultipart)]
 //! struct RequestData {
 //!     #[form_data(limit = "1MB")]
-//!     small_file: Vec<u8>,
+//!     small_file: Bytes,
 //!     #[form_data(limit = "unlimited")]
-//!     large_file: Vec<u8>,
+//!     large_file: Bytes,
 //! }
 //! ```
 //!
