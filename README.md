@@ -23,8 +23,6 @@ Direct push to the `main` branch is not allowed, any updates require a pull requ
 
 Commit messages should follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) specification.
 
-The project comes with an optional pre-configured development container with all the required tools. For more information on how to use it please refer to <https://containers.dev>
-
 To make sure your changes match the project style you can install the git hooks with `prek install`. This requires [prek](https://prek.j178.dev/) to be installed on your system.
 
 ## License
