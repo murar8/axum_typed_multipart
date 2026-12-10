@@ -10,7 +10,8 @@
 //!
 //! All features are enabled by default.
 //!
-//! - `chrono_0_4`: Enables support for [`chrono::DateTime`](chrono_0_4::DateTime) (v0.4)
+//! - `chrono_0_4`: Enables support for [`chrono`](chrono_0_4) types (v0.4)
+//! - `jiff_1`: Enables support for [`jiff`](jiff_1) types (v1)
 //! - `tempfile_3`: Enables support for [`tempfile::NamedTempFile`](tempfile_3::NamedTempFile) (v3)
 //! - `uuid_1`: Enables support for [`uuid::Uuid`](uuid_1::Uuid) (v1)
 //! - `rust_decimal_1`: Enables support for [`rust_decimal::Decimal`](rust_decimal_1::Decimal) (v1)
@@ -37,6 +38,14 @@
 //! - [`axum::body::Bytes`]
 //! - [`chrono::DateTime`](chrono_0_4::DateTime) (feature: `chrono_0_4`)
 //! - [`chrono::NaiveDate`](chrono_0_4::NaiveDate) (feature: `chrono_0_4`)
+//! - [`jiff::civil::Date`](jiff_1::civil::Date) (feature: `jiff_1`)
+//! - [`jiff::civil::Time`](jiff_1::civil::Time) (feature: `jiff_1`)
+//! - [`jiff::civil::DateTime`](jiff_1::civil::DateTime) (feature: `jiff_1`)
+//! - [`jiff::civil::ISOWeekDate`](jiff_1::civil::ISOWeekDate) (feature: `jiff_1`)
+//! - [`jiff::Timestamp`](jiff_1::Timestamp) (feature: `jiff_1`)
+//! - [`jiff::ZonedDateTime`](jiff_1::ZonedDateTime) (feature: `jiff_1`, named zones need a jiff `tzdb-*` feature)
+//! - [`jiff::Span`](jiff_1::Span) (feature: `jiff_1`)
+//! - [`jiff::SignedDuration`](jiff_1::SignedDuration) (feature: `jiff_1`)
 //! - [`tempfile::NamedTempFile`](tempfile_3::NamedTempFile) (feature: `tempfile_3`)
 //! - [`uuid::Uuid`](uuid_1::Uuid) (feature: `uuid_1`)
 //! - [`rust_decimal::Decimal`](rust_decimal_1::Decimal) (feature: `rust_decimal_1`)
