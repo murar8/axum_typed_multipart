@@ -9,6 +9,9 @@ use async_trait::async_trait;
 /// ```rust,no_run
 #[cfg_attr(doc, doc = include_str!("../examples/state.rs"))]
 /// ```
+#[diagnostic::on_unimplemented(
+    note = "implement `TryFromField` or see the crate docs for supported types and features"
+)]
 #[async_trait]
 pub trait TryFromFieldWithState<S>: Sized {
     /// Creates an instance from a field with access to application state.
