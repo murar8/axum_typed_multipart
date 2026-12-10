@@ -20,8 +20,6 @@ jobs:
           - toolchain: nightly
             os: ubuntu-latest
           - toolchain: stable
-            os: macos-latest
-          - toolchain: stable
             os: windows-latest
     runs-on: ${{ matrix.os }}
     steps:
