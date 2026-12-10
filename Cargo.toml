@@ -11,9 +11,10 @@ keywords.workspace = true
 categories.workspace = true
 
 [features]
-default = ["chrono_0_4", "rust_decimal_1", "tempfile_3", "uuid_1"]
+default = ["chrono_0_4", "jiff_1", "rust_decimal_1", "tempfile_3", "uuid_1"]
 
 chrono_0_4 = ["dep:chrono_0_4"]
+jiff_1 = ["dep:jiff_1"]
 rust_decimal_1 = ["dep:rust_decimal_1"]
 tempfile_3 = ["dep:tempfile_3", "dep:tokio"]
 uuid_1 = ["dep:uuid_1"]
@@ -37,6 +38,13 @@ tempfile_3 = { package = "tempfile", version = "3.1.0", optional = true }
 tokio = { workspace = true, features = ["fs", "io-util"], optional = true }
 uuid_1 = { package = "uuid", version = "1.0.0", optional = true }
 
+[dependencies.jiff_1]
+package = "jiff"
+version = "1.0.0"
+default-features = false
+features = ["std"]
+optional = true
+
 [dependencies.rust_decimal_1]
 package = "rust_decimal"
 version = "1.20.0"
@@ -46,7 +54,7 @@ optional = true
 [dev-dependencies]
 axum = { workspace = true, default-features = true }
 axum_test_helper = { path = "test_helper" }
-serde = { version = "1.0.194", features = ["derive"] }
+serde = { version = "1.0.221", features = ["derive"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 utoipa = "5.3.1"
 utoipa-rapidoc = { version = "6.0.0", features = ["axum"] }
