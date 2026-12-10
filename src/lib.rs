@@ -298,6 +298,7 @@ mod field_data;
 mod field_metadata;
 mod multipart_field;
 mod str_to_bool;
+mod try_from_bytes;
 mod try_from_chunks;
 mod try_from_field;
 mod try_from_field_with_state;
